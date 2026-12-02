@@ -15,6 +15,8 @@ import { UserManagement } from './pages/admin/UserManagement';
 import { VendorDashboard } from './pages/vendor/VendorDashboard';
 import { VendorRFQBrowser } from './pages/vendor/VendorRFQBrowser';
 import { VendorMyQuotes } from './pages/vendor/VendorMyQuotes';
+import { VendorProducts } from './pages/vendor/VendorProducts';
+import { ProductCatalog } from './pages/products/ProductCatalog';
 import type { UserRole } from './types';
 
 // ─── Protected Route ───────────────────────────────────────────────────────────
@@ -112,6 +114,14 @@ const AppRoutes: React.FC = () => {
           }
         />
         <Route
+          path="products"
+          element={
+            <ProtectedRoute allowedRoles={['Admin', 'Company']}>
+              <ProductCatalog />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="rfq"
           element={
             <ProtectedRoute allowedRoles={['Admin', 'Company']}>
@@ -166,6 +176,14 @@ const AppRoutes: React.FC = () => {
           element={
             <ProtectedRoute allowedRoles={['Vendor']}>
               <VendorDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="vendor/products"
+          element={
+            <ProtectedRoute allowedRoles={['Vendor']}>
+              <VendorProducts />
             </ProtectedRoute>
           }
         />

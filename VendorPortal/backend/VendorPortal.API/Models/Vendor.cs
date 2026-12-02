@@ -70,5 +70,8 @@ namespace VendorPortal.API.Models
 
         [JsonIgnore]
         public ICollection<Quote> Quotes { get; set; } = new List<Quote>();
+
+        [JsonIgnore]
+        public ICollection<VendorProduct> Products { get; set; } = new List<VendorProduct>();
     }
 }

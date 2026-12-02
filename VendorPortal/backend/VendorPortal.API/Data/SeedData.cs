@@ -221,7 +221,7 @@ namespace VendorPortal.API.Data
                 ValidUntil = DateTime.UtcNow.AddDays(30),
                 PaymentTerms = "30 Days Net from Delivery",
                 Notes = "All seals and gaskets are 100% helium leak tested. Test certificates with 3.1 EN 10204 provided.",
-                Status = QuoteStatus.Submitted,
+                Status = QuoteStatus.Awarded,
                 SubmittedAt = DateTime.UtcNow.AddDays(-8)
             };
 
@@ -246,7 +246,7 @@ namespace VendorPortal.API.Data
                 ValidUntil = DateTime.UtcNow.AddDays(20),
                 PaymentTerms = "15 Days Net, 2% cash discount on 7 days",
                 Notes = "Ready ex-stock for gaskets. Mechanical seals lead time 10 days.",
-                Status = QuoteStatus.Submitted,
+                Status = QuoteStatus.Awarded,
                 SubmittedAt = DateTime.UtcNow.AddDays(-7)
             };
 
@@ -271,7 +271,7 @@ namespace VendorPortal.API.Data
                 ValidUntil = DateTime.UtcNow.AddDays(45),
                 PaymentTerms = "45 Days Net",
                 Notes = "Direct manufacturer pricing for stud bolts. Fast delivery within Vapi GIDC.",
-                Status = QuoteStatus.Shortlisted,
+                Status = QuoteStatus.Awarded,
                 SubmittedAt = DateTime.UtcNow.AddDays(-6)
             };
 
@@ -390,6 +390,316 @@ namespace VendorPortal.API.Data
             quote5.TotalAmount = 348000.00m + 426000.00m + 86000.00m; // 860,000.00
 
             context.Quotes.AddRange(quote4, quote5);
+            context.SaveChanges();
+
+            // 4b. Seed RFQ 3: High-Tensile Fasteners & Flange Stud Replacement (Awarded to Vendor 1: Apex Industrial Fasteners)
+            var rfq3 = new RFQ
+            {
+                RFQNumber = "RFQ-2024-003",
+                Title = "Critical Ammonia Flange High-Tensile B7/2H Studs & SS316 Hex Bolts",
+                Description = "Urgent supply of certified stud bolts for synthesis gas reactor head joint replacement.",
+                RequiredDate = DateTime.UtcNow.AddDays(15),
+                Status = RFQStatus.Awarded,
+                CreatedAt = DateTime.UtcNow.AddDays(-10),
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            var rfq3Item1 = new RFQItem
+            {
+                RFQ = rfq3,
+                ItemName = "Heavy Hex Head Bolt M24x180mm ASTM A193 B7",
+                Description = "Phosphated with 2 heavy hex nuts ASTM A194 2H",
+                Quantity = 300,
+                Unit = "set",
+                TargetPrice = 320.00m
+            };
+
+            var rfq3Item2 = new RFQItem
+            {
+                RFQ = rfq3,
+                ItemName = "SS316 Hex Nuts M24 Class 8",
+                Description = "DIN 934 Stainless steel hex nuts for corrosive lines",
+                Quantity = 600,
+                Unit = "pcs",
+                TargetPrice = 65.00m
+            };
+
+            rfq3.Items.Add(rfq3Item1);
+            rfq3.Items.Add(rfq3Item2);
+
+            var rfq3Vendor1 = new RFQVendor { RFQ = rfq3, VendorId = vendor1.Id, InvitedAt = DateTime.UtcNow.AddDays(-9), ResponseStatus = RFQVendorStatus.QuoteSubmitted };
+            rfq3.InvitedVendors.Add(rfq3Vendor1);
+
+            context.RFQs.Add(rfq3);
+            context.SaveChanges();
+
+            var quote6 = new Quote
+            {
+                RFQId = rfq3.Id,
+                VendorId = vendor1.Id,
+                QuoteNumber = "AIF-QUO-2025-01",
+                DeliveryDays = 5,
+                ValidUntil = DateTime.UtcNow.AddDays(30),
+                PaymentTerms = "30 Days Net",
+                Notes = "Ready ex-stock in Vapi GIDC. Complete test reports enclosed.",
+                Status = QuoteStatus.Awarded,
+                SubmittedAt = DateTime.UtcNow // Awarded today for Day KPI
+            };
+
+            var q6Item1 = new QuoteItem { RFQItemId = rfq3Item1.Id, UnitPrice = 310.00m, Quantity = 300, TotalPrice = 93000.00m, Notes = "In-house manufacturing" };
+            var q6Item2 = new QuoteItem { RFQItemId = rfq3Item2.Id, UnitPrice = 60.00m, Quantity = 600, TotalPrice = 36000.00m, Notes = "SS316 high grade" };
+
+            quote6.Items.Add(q6Item1);
+            quote6.Items.Add(q6Item2);
+            quote6.TotalAmount = 93000.00m + 36000.00m; // 129,000.00
+
+            // Historical awarded quote for Vendor 1 (Earlier this month)
+            var quote7 = new Quote
+            {
+                RFQId = rfq3.Id,
+                VendorId = vendor1.Id,
+                QuoteNumber = "AIF-QUO-2024-850",
+                DeliveryDays = 7,
+                ValidUntil = DateTime.UtcNow.AddDays(30),
+                PaymentTerms = "30 Days Net",
+                Notes = "Previous batch delivery fulfilled.",
+                Status = QuoteStatus.Awarded,
+                SubmittedAt = DateTime.UtcNow.AddDays(-15) // Earlier this month for Month KPI
+            };
+            var q7Item1 = new QuoteItem { RFQItemId = rfq3Item1.Id, UnitPrice = 315.00m, Quantity = 500, TotalPrice = 157500.00m, Notes = "Prior batch" };
+            quote7.Items.Add(q7Item1);
+            quote7.TotalAmount = 157500.00m;
+
+            // Historical awarded quote for Vendor 1 (Earlier this year)
+            var quote8 = new Quote
+            {
+                RFQId = rfq3.Id,
+                VendorId = vendor1.Id,
+                QuoteNumber = "AIF-QUO-2024-712",
+                DeliveryDays = 10,
+                ValidUntil = DateTime.UtcNow.AddDays(30),
+                PaymentTerms = "30 Days Net",
+                Notes = "Quarter 1 maintenance supply.",
+                Status = QuoteStatus.Awarded,
+                SubmittedAt = DateTime.UtcNow.AddMonths(-2) // Earlier this year for Year KPI
+            };
+            var q8Item1 = new QuoteItem { RFQItemId = rfq3Item1.Id, UnitPrice = 300.00m, Quantity = 800, TotalPrice = 240000.00m, Notes = "Annual contract tranche" };
+            quote8.Items.Add(q8Item1);
+            quote8.TotalAmount = 240000.00m;
+
+            context.Quotes.AddRange(quote6, quote7, quote8);
+            context.SaveChanges();
+
+            // 4c. Seed Vendor Products Catalog
+            var products = new List<VendorProduct>
+            {
+                // Vendor 1: Apex Industrial Fasteners
+                new VendorProduct
+                {
+                    VendorId = vendor1.Id,
+                    Name = "High-Tensile Stud Bolts M20x150mm ASTM A193 B7 with 2 Nuts A194 2H",
+                    Sku = "AIF-B7-M20-150",
+                    Description = "High-tensile alloy steel stud bolt with 2 heavy hex nuts for high-pressure plant joints.",
+                    Category = "Industrial Fasteners & Hardware",
+                    UnitPrice = 185.00m,
+                    Unit = "set",
+                    LeadTimeDays = 5,
+                    StockQuantity = 1200,
+                    Specifications = "ASTM A193 B7 / A194 2H, Zinc-Nickel plated",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-3)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor1.Id,
+                    Name = "Heavy Hex Head Bolt M24x180mm ASTM A193 B7",
+                    Sku = "AIF-B7-M24-180",
+                    Description = "Cadmium coated heavy hex structural bolt for ammonia plant synthesis tower flange.",
+                    Category = "Industrial Fasteners & Hardware",
+                    UnitPrice = 310.00m,
+                    Unit = "set",
+                    LeadTimeDays = 7,
+                    StockQuantity = 650,
+                    Specifications = "ASTM A193 B7 with A194 2H nuts, Phosphated",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-3)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor1.Id,
+                    Name = "Stainless Steel Hex Nut M24 DIN 934 SS316 Class 8",
+                    Sku = "AIF-NUT-SS316-M24",
+                    Description = "Corrosion resistant stainless steel heavy nut for acidic and saline atmospheres.",
+                    Category = "Industrial Fasteners & Hardware",
+                    UnitPrice = 62.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 3,
+                    StockQuantity = 2500,
+                    Specifications = "DIN 934, SS316 / AISI 316, passivated",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-2)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor1.Id,
+                    Name = "Structural Hardened Washer M20 ASTM F436",
+                    Sku = "AIF-WSH-F436-M20",
+                    Description = "Through-hardened circular washer for structural bolted joints.",
+                    Category = "Industrial Fasteners & Hardware",
+                    UnitPrice = 24.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 2,
+                    StockQuantity = 5000,
+                    Specifications = "ASTM F436 Type 1, Black oxide finish",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-2)
+                },
+
+                // Vendor 2: SealTech Engineering Solutions
+                new VendorProduct
+                {
+                    VendorId = vendor2.Id,
+                    Name = "Spiral Wound Gasket 4\" Class 300 SS316 with Flexible Graphite",
+                    Sku = "ST-SWG-300-4SS",
+                    Description = "Engineered ASME B16.20 gasket with inner and outer centering rings for anhydrous ammonia line.",
+                    Category = "Gaskets & Mechanical Seals",
+                    UnitPrice = 420.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 10,
+                    StockQuantity = 400,
+                    Specifications = "ASME B16.20, SS316/Graphite, ANSI 300#",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-4)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor2.Id,
+                    Name = "Virgin PTFE Envelope Gasket 2\" ANSI Class 150",
+                    Sku = "ST-PTFE-150-2IN",
+                    Description = "Pure Teflon envelope gasket with compressed non-asbestos fiber core.",
+                    Category = "Gaskets & Mechanical Seals",
+                    UnitPrice = 260.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 5,
+                    StockQuantity = 300,
+                    Specifications = "Virgin Dupont PTFE with CNAF insert, ANSI 150#",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-3)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor2.Id,
+                    Name = "Cartridge Mechanical Seal 50mm Shaft Ammonia Service",
+                    Sku = "ST-MS-50MM-CARTRIDGE",
+                    Description = "Heavy duty cartridge seal with Silicon Carbide vs Silicon Carbide faces and Kalrez secondary O-rings.",
+                    Category = "Gaskets & Mechanical Seals",
+                    UnitPrice = 42500.00m,
+                    Unit = "set",
+                    LeadTimeDays = 14,
+                    StockQuantity = 15,
+                    Specifications = "API Plan 53A, SiC/SiC faces, Kalrez 6375 O-rings",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-3)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor2.Id,
+                    Name = "Graphite Sheet Gasket 3mm Reinforced with Tanged SS316",
+                    Sku = "ST-GSG-3MM-150",
+                    Description = "High temperature expanded flexible graphite sheet with tanged stainless steel core.",
+                    Category = "Gaskets & Mechanical Seals",
+                    UnitPrice = 550.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 4,
+                    StockQuantity = 180,
+                    Specifications = "Max temp 550°C, SS316 0.1mm insert, 3mm thickness",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-2)
+                },
+
+                // Vendor 3: Vapi Valve & Flow Controls LLP
+                new VendorProduct
+                {
+                    VendorId = vendor3.Id,
+                    Name = "3-Piece Trunnion Mounted Ball Valve 3\" Class 300 SS316",
+                    Sku = "VV-BV-3IN-300-SS",
+                    Description = "Cryogenic ammonia rated ball valve, fire-safe API 607 with extended stem bonnet.",
+                    Category = "Industrial Valves & Piping Solutions",
+                    UnitPrice = 26500.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 21,
+                    StockQuantity = 25,
+                    Specifications = "API 6D, API 607, Class 300 RF, CF8M Body",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-4)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor3.Id,
+                    Name = "Seamless Stainless Steel Pipe 3\" Sch 80 ASTM A312 TP316L",
+                    Sku = "VV-PIPE-3IN-SCH80",
+                    Description = "6-meter lengths seamless pipe, hydrostatic and eddy current tested.",
+                    Category = "Industrial Valves & Piping Solutions",
+                    UnitPrice = 13800.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 15,
+                    StockQuantity = 60,
+                    Specifications = "ASTM A312 TP316L, 3\" NB, Sch 80, Beveled Ends",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-3)
+                },
+                new VendorProduct
+                {
+                    VendorId = vendor3.Id,
+                    Name = "SS316 Weld Neck Flange 3\" Class 300 ASME B16.5",
+                    Sku = "VV-WNF-3IN-300",
+                    Description = "Raised face serrated finish forged flange with 3.1 mill test certificate.",
+                    Category = "Industrial Valves & Piping Solutions",
+                    UnitPrice = 2050.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 7,
+                    StockQuantity = 120,
+                    Specifications = "ASME B16.5, ASTM A182 F316L, Class 300#",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-2)
+                },
+
+                // Vendor 4: Gujarat Precision Gaskets & Packings
+                new VendorProduct
+                {
+                    VendorId = vendor4.Id,
+                    Name = "Expanded PTFE Joint Sealant Tape 15mm x 5mm x 10m",
+                    Sku = "GPG-PTFE-TAPE-15X5",
+                    Description = "100% expanded multidirectional PTFE fluoropolymer gasket tape with self-adhesive strip.",
+                    Category = "Gaskets & Mechanical Seals",
+                    UnitPrice = 1450.00m,
+                    Unit = "roll",
+                    LeadTimeDays = 3,
+                    StockQuantity = 80,
+                    Specifications = "100% pure ePTFE, pH 0-14, -240°C to +260°C",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-2)
+                },
+
+                // Vendor 5: National Heavy Piping & Fittings Corp
+                new VendorProduct
+                {
+                    VendorId = vendor5.Id,
+                    Name = "High-Pressure Needle Valve 1/2\" NPT Class 6000 SS316",
+                    Sku = "NHP-NV-12NPT-6000",
+                    Description = "Instrument isolation needle valve rated for 6000 PSI with panel mount option.",
+                    Category = "Industrial Valves & Piping Solutions",
+                    UnitPrice = 4800.00m,
+                    Unit = "pcs",
+                    LeadTimeDays = 10,
+                    StockQuantity = 45,
+                    Specifications = "ASTM A479 SS316, 6000 PSI, 1/2\" NPT Female",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-2)
+                }
+            };
+
+            context.Products.AddRange(products);
             context.SaveChanges();
 
             // 5. Seed Default Users (one per role)

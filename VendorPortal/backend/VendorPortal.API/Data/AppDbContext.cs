@@ -17,6 +17,7 @@ namespace VendorPortal.API.Data
         public DbSet<Quote> Quotes => Set<Quote>();
         public DbSet<QuoteItem> QuoteItems => Set<QuoteItem>();
         public DbSet<AppUser> Users => Set<AppUser>();
+        public DbSet<VendorProduct> Products => Set<VendorProduct>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -134,6 +135,22 @@ namespace VendorPortal.API.Data
                       .IsRequired(false);
 
                 entity.Property(e => e.CompanyProfile).HasMaxLength(2000).IsRequired(false);
+            });
+
+            // VendorProduct configuration
+            modelBuilder.Entity<VendorProduct>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Name).IsRequired().HasMaxLength(150);
+                entity.Property(e => e.Sku).HasMaxLength(50);
+                entity.Property(e => e.Category).HasMaxLength(100);
+                entity.Property(e => e.Specifications).HasMaxLength(200);
+                entity.Property(e => e.UnitPrice).HasColumnType("decimal(18,2)");
+
+                entity.HasOne(e => e.Vendor)
+                      .WithMany(v => v.Products)
+                      .HasForeignKey(e => e.VendorId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

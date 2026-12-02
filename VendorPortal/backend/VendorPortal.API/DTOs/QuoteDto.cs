@@ -174,6 +174,24 @@ namespace VendorPortal.API.DTOs
         public decimal TotalProcurementValueAwarded { get; set; }
         public List<RecentRFQSummaryDto> RecentRFQs { get; set; } = new();
         public List<RecentVendorActivityDto> RecentVendors { get; set; } = new();
+        public List<VendorRevenueSummaryDto> VendorRevenues { get; set; } = new();
+    }
+
+    public class VendorRevenueSummaryDto
+    {
+        public int VendorId { get; set; }
+        public string CompanyName { get; set; } = string.Empty;
+        public string CategoryName { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public decimal Rating { get; set; }
+        public VendorStatus Status { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public decimal DayRevenue { get; set; }
+        public decimal MonthRevenue { get; set; }
+        public decimal YearRevenue { get; set; }
+        public int AwardedContractsCount { get; set; }
+        public int TotalQuotesCount { get; set; }
+        public decimal WinRatePercentage { get; set; }
     }
 
     public class RecentRFQSummaryDto
@@ -196,5 +214,64 @@ namespace VendorPortal.API.DTOs
         public decimal Rating { get; set; }
         public VendorStatus Status { get; set; }
         public DateTime OnboardedAt { get; set; }
+    }
+
+    public class VendorRevenueKpiDto
+    {
+        public int VendorId { get; set; }
+        public string VendorName { get; set; } = string.Empty;
+
+        // Core Revenue KPIs: Day, Month, Year, and Total
+        public decimal DayRevenue { get; set; }
+        public decimal MonthRevenue { get; set; }
+        public decimal YearRevenue { get; set; }
+        public decimal TotalRevenue { get; set; }
+
+        // Contract Counts
+        public int DayAwardedCount { get; set; }
+        public int MonthAwardedCount { get; set; }
+        public int YearAwardedCount { get; set; }
+        public int TotalAwardedCount { get; set; }
+
+        // Performance & Quote Metrics
+        public decimal AverageOrderValue { get; set; }
+        public decimal WinRatePercentage { get; set; }
+        public int TotalQuotesSubmitted { get; set; }
+        public int PendingQuotesCount { get; set; }
+        public int OpenRFQsCount { get; set; }
+
+        // Comparison & Growth
+        public decimal PreviousMonthRevenue { get; set; }
+        public decimal MonthGrowthPercentage { get; set; }
+
+        // Trend Series
+        public List<RevenuePeriodPointDto> DailyTrend { get; set; } = new();
+        public List<RevenuePeriodPointDto> MonthlyTrend { get; set; } = new();
+        public List<RevenuePeriodPointDto> YearlyTrend { get; set; } = new();
+
+        // Recent Awarded Contracts
+        public List<VendorAwardedContractDto> RecentAwardedContracts { get; set; } = new();
+    }
+
+    public class RevenuePeriodPointDto
+    {
+        public string PeriodLabel { get; set; } = string.Empty;
+        public string DateKey { get; set; } = string.Empty;
+        public decimal Revenue { get; set; }
+        public int AwardedCount { get; set; }
+    }
+
+    public class VendorAwardedContractDto
+    {
+        public int QuoteId { get; set; }
+        public string QuoteNumber { get; set; } = string.Empty;
+        public int RFQId { get; set; }
+        public string RFQNumber { get; set; } = string.Empty;
+        public string RFQTitle { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public int DeliveryDays { get; set; }
+        public DateTime AwardedDate { get; set; }
+        public string PaymentTerms { get; set; } = string.Empty;
+        public int ItemsCount { get; set; }
     }
 }

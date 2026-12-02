@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
@@ -10,24 +10,19 @@ import {
   Factory,
   Store,
   Shield,
-  LogOut,
   UserCog,
+  Package,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export const Sidebar: React.FC = () => {
-  const { user, isAdmin, isVendor, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  const { user, isAdmin, isVendor } = useAuth();
 
   // Navigation per role
   const adminNav = [
     { to: '/admin/users', label: 'User Management', icon: UserCog },
     { to: '/vendors', label: 'Vendors & Suppliers', icon: Users },
+    { to: '/products', label: 'Product Catalog', icon: Package },
     { to: '/rfq', label: 'RFQ Management', icon: FileText },
     { to: '/quotes', label: 'Quote Repository', icon: GitCompare },
     { to: '/', label: 'Procurement Dashboard', icon: LayoutDashboard, end: true },
@@ -36,12 +31,14 @@ export const Sidebar: React.FC = () => {
   const companyNav = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/vendors', label: 'Vendors & Suppliers', icon: Users },
+    { to: '/products', label: 'Product Catalog', icon: Package },
     { to: '/rfq', label: 'RFQ Management', icon: FileText },
     { to: '/quotes', label: 'Quote Repository', icon: GitCompare },
   ];
 
   const vendorNav = [
     { to: '/vendor/dashboard', label: 'My Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/vendor/products', label: 'My Products', icon: Package },
     { to: '/vendor/rfqs', label: 'Browse Open RFQs', icon: FileText },
     { to: '/vendor/my-quotes', label: 'My Quotations', icon: GitCompare },
   ];
@@ -81,13 +78,13 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Vapi Context Banner */}
-      <div className="mx-4 mb-2 px-3 py-2 bg-slate-800/80 rounded-lg border border-slate-700/60 text-xs">
+      {/* <div className="mx-4 mb-2 px-3 py-2 bg-slate-800/80 rounded-lg border border-slate-700/60 text-xs">
         <div className="flex items-center gap-2 text-slate-300 font-semibold mb-0.5">
           <Building2 className="w-3.5 h-3.5 text-sky-400" />
           <span>Vapi Chemical Cluster</span>
         </div>
         <p className="text-[11px] text-slate-400 leading-tight">ISO 9001:2015 Procurement System</p>
-      </div>
+      </div> */}
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-2 space-y-1">
@@ -123,17 +120,6 @@ export const Sidebar: React.FC = () => {
             <span className="text-[12px] font-semibold">Audited Procurement</span>
           </div>
         </div>
-        {
-          /** 
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Sign Out</span>
-        </button>
-        */
-        }
       </div>
     </aside>
   );

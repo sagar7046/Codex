@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -11,11 +11,16 @@ import {
   CheckCircle2,
   Plus,
   Building2,
+  IndianRupee,
+  Search,
 } from 'lucide-react';
 import { dashboardApi } from '../api/dashboard';
 import { StatusBadge } from '../components/ui/StatusBadge';
 
 export const Dashboard: React.FC = () => {
+  const [revenueTimeframe, setRevenueTimeframe] = useState<'total' | 'year' | 'month' | 'day'>('total');
+  const [vendorSearch, setVendorSearch] = useState('');
+
   const { data: stats, isLoading, error } = useQuery({
     queryKey: ['dashboardStats'],
     queryFn: dashboardApi.getStats,
@@ -44,11 +49,31 @@ export const Dashboard: React.FC = () => {
         <AlertCircle className="w-6 h-6 text-rose-600 shrink-0" />
         <div>
           <h4 className="font-semibold">Failed to load dashboard data</h4>
-          <p className="text-sm text-rose-700">Please make sure the backend API is running on localhost:5000.</p>
+          <p className="text-sm text-rose-700">Please make sure the backend API is running on localhost:63226.</p>
         </div>
       </div>
     );
   }
+
+  // Calculate day, month, year totals across all vendors
+  const totalSpendDay = stats.vendorRevenues?.reduce((sum, v) => sum + v.dayRevenue, 0) ?? 0;
+  const totalSpendMonth = stats.vendorRevenues?.reduce((sum, v) => sum + v.monthRevenue, 0) ?? 0;
+  const totalSpendYear = stats.vendorRevenues?.reduce((sum, v) => sum + v.yearRevenue, 0) ?? 0;
+  const totalSpendLifetime = stats.totalProcurementValueAwarded || (stats.vendorRevenues?.reduce((sum, v) => sum + v.totalRevenue, 0) ?? 0);
+
+  // Filter and sort vendor revenues
+  const filteredVendors = (stats.vendorRevenues || [])
+    .filter((v) =>
+      v.companyName.toLowerCase().includes(vendorSearch.toLowerCase()) ||
+      v.categoryName.toLowerCase().includes(vendorSearch.toLowerCase()) ||
+      v.city.toLowerCase().includes(vendorSearch.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (revenueTimeframe === 'day') return b.dayRevenue - a.dayRevenue;
+      if (revenueTimeframe === 'month') return b.monthRevenue - a.monthRevenue;
+      if (revenueTimeframe === 'year') return b.yearRevenue - a.yearRevenue;
+      return b.totalRevenue - a.totalRevenue;
+    });
 
   return (
     <div className="space-y-6">
@@ -147,9 +172,9 @@ export const Dashboard: React.FC = () => {
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Awarded Contracts</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Awarded Spend</p>
               <h3 className="text-xl font-bold text-emerald-700 mt-1">
-                {formatCurrency(stats.totalProcurementValueAwarded)}
+                {formatCurrency(totalSpendLifetime)}
               </h3>
             </div>
             <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
@@ -160,6 +185,226 @@ export const Dashboard: React.FC = () => {
             <span className="text-emerald-700 font-semibold">{stats.awardedRFQs} RFQs Finalized</span>
             <span className="text-slate-400">Total spend</span>
           </div>
+        </div>
+      </div>
+
+      {/* ─── VENDOR REVENUE DASHBOARD: Day, Month, Year & Lifetime Breakdown ─── */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div className="p-6 border-b border-slate-200 bg-slate-50/60">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <IndianRupee className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Vendor Revenue Breakdown</h3>
+                  <p className="text-xs text-slate-500">
+                    Revenue performance and awarded contract value for each registered vendor
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Controls: Search & Timeframe Filter */}
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Search */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search vendor / category..."
+                  value={vendorSearch}
+                  onChange={(e) => setVendorSearch(e.target.value)}
+                  className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 w-48"
+                />
+              </div>
+
+              {/* Timeframe Switcher */}
+              <div className="inline-flex p-1 bg-slate-200/70 rounded-lg text-xs font-semibold text-slate-600">
+                <button
+                  type="button"
+                  onClick={() => setRevenueTimeframe('total')}
+                  className={`px-3 py-1.5 rounded-md transition-all ${
+                    revenueTimeframe === 'total'
+                      ? 'bg-white text-emerald-700 shadow-xs font-bold'
+                      : 'hover:text-slate-900'
+                  }`}
+                >
+                  Lifetime
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRevenueTimeframe('year')}
+                  className={`px-3 py-1.5 rounded-md transition-all ${
+                    revenueTimeframe === 'year'
+                      ? 'bg-white text-emerald-700 shadow-xs font-bold'
+                      : 'hover:text-slate-900'
+                  }`}
+                >
+                  This Year
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRevenueTimeframe('month')}
+                  className={`px-3 py-1.5 rounded-md transition-all ${
+                    revenueTimeframe === 'month'
+                      ? 'bg-white text-emerald-700 shadow-xs font-bold'
+                      : 'hover:text-slate-900'
+                  }`}
+                >
+                  This Month
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRevenueTimeframe('day')}
+                  className={`px-3 py-1.5 rounded-md transition-all ${
+                    revenueTimeframe === 'day'
+                      ? 'bg-white text-emerald-700 shadow-xs font-bold'
+                      : 'hover:text-slate-900'
+                  }`}
+                >
+                  Today (Day)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Aggregate Banner for Selected Timeframe */}
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-200/60">
+            <div className="p-3 bg-white rounded-lg border border-slate-200/80">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Day Revenue (Today)</span>
+              <p className="text-base font-extrabold text-slate-900 mt-0.5">{formatCurrency(totalSpendDay)}</p>
+            </div>
+            <div className="p-3 bg-white rounded-lg border border-slate-200/80">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Month Revenue</span>
+              <p className="text-base font-extrabold text-sky-700 mt-0.5">{formatCurrency(totalSpendMonth)}</p>
+            </div>
+            <div className="p-3 bg-white rounded-lg border border-slate-200/80">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Year Revenue</span>
+              <p className="text-base font-extrabold text-purple-700 mt-0.5">{formatCurrency(totalSpendYear)}</p>
+            </div>
+            <div className="p-3 bg-white rounded-lg border border-slate-200/80">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Lifetime Awarded</span>
+              <p className="text-base font-extrabold text-emerald-700 mt-0.5">{formatCurrency(totalSpendLifetime)}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Vendors Revenue Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <th className="py-3 px-4">Vendor / Supplier</th>
+                <th className="py-3 px-4">Category &amp; Location</th>
+                <th className="py-3 px-4 text-right">Day Revenue</th>
+                <th className="py-3 px-4 text-right">Month Revenue</th>
+                <th className="py-3 px-4 text-right">Year Revenue</th>
+                <th className="py-3 px-4 text-right">Total Lifetime</th>
+                <th className="py-3 px-4 text-center">Contracts Won</th>
+                <th className="py-3 px-4 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs">
+              {filteredVendors.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="p-8 text-center text-slate-500">
+                    No vendor revenue data matching your search.
+                  </td>
+                </tr>
+              ) : (
+                filteredVendors.map((vendor, index) => {
+                  const sharePct = totalSpendLifetime > 0 ? Math.round((vendor.totalRevenue / totalSpendLifetime) * 100) : 0;
+                  return (
+                    <tr key={vendor.vendorId} className="hover:bg-slate-50/70 transition-colors">
+                      {/* Vendor name + rank */}
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-bold text-[11px] flex items-center justify-center shrink-0">
+                            #{index + 1}
+                          </span>
+                          <div>
+                            <Link
+                              to={`/vendors/${vendor.vendorId}`}
+                              className="font-bold text-slate-900 hover:text-sky-600 transition-colors"
+                            >
+                              {vendor.companyName}
+                            </Link>
+                            <div className="flex items-center gap-1.5 mt-0.5">
+                              <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                                ★ {vendor.rating}
+                              </span>
+                              <StatusBadge status={vendor.status} size="sm" />
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Category & City */}
+                      <td className="py-3.5 px-4">
+                        <p className="font-medium text-slate-700 truncate max-w-[200px]">{vendor.categoryName}</p>
+                        <p className="text-[11px] text-slate-500">{vendor.city}</p>
+                      </td>
+
+                      {/* Day Revenue */}
+                      <td className="py-3.5 px-4 text-right font-mono">
+                        <span className={`font-semibold ${vendor.dayRevenue > 0 ? 'text-emerald-700' : 'text-slate-400'}`}>
+                          {formatCurrency(vendor.dayRevenue)}
+                        </span>
+                      </td>
+
+                      {/* Month Revenue */}
+                      <td className="py-3.5 px-4 text-right font-mono">
+                        <span className={`font-semibold ${vendor.monthRevenue > 0 ? 'text-sky-700' : 'text-slate-400'}`}>
+                          {formatCurrency(vendor.monthRevenue)}
+                        </span>
+                      </td>
+
+                      {/* Year Revenue */}
+                      <td className="py-3.5 px-4 text-right font-mono">
+                        <span className={`font-semibold ${vendor.yearRevenue > 0 ? 'text-purple-700' : 'text-slate-400'}`}>
+                          {formatCurrency(vendor.yearRevenue)}
+                        </span>
+                      </td>
+
+                      {/* Total Revenue & Share */}
+                      <td className="py-3.5 px-4 text-right">
+                        <p className="font-mono font-bold text-slate-900 text-sm">{formatCurrency(vendor.totalRevenue)}</p>
+                        {vendor.totalRevenue > 0 && (
+                          <div className="mt-1 flex items-center justify-end gap-1.5">
+                            <div className="w-16 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                              <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${Math.min(sharePct, 100)}%` }} />
+                            </div>
+                            <span className="text-[10px] text-slate-500">{sharePct}% share</span>
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Contracts Won & Win Rate */}
+                      <td className="py-3.5 px-4 text-center">
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md text-xs">
+                          <Award className="w-3 h-3 text-emerald-600" />
+                          {vendor.awardedContractsCount} / {vendor.totalQuotesCount} bids
+                        </span>
+                        <p className="text-[10px] text-slate-500 mt-0.5">{vendor.winRatePercentage}% win rate</p>
+                      </td>
+
+                      {/* Action */}
+                      <td className="py-3.5 px-4 text-center">
+                        <Link
+                          to={`/vendors/${vendor.vendorId}`}
+                          className="px-2.5 py-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded border border-sky-200 transition-colors inline-block"
+                        >
+                          View Profile
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 

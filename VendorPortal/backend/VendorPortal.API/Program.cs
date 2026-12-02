@@ -17,15 +17,33 @@ builder.Services.AddControllers()
     });
 
 // ── Database ─────────────────────────────────────────────────────────────────
-var useInMemory = builder.Configuration.GetValue<bool>("UseInMemoryDatabase", true);
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+var dbProvider = builder.Configuration.GetValue<string>("DatabaseProvider", "PostgreSQL") ?? "PostgreSQL";
+var useInMemory = builder.Configuration.GetValue<bool>("UseInMemoryDatabase", false)
+                  || dbProvider.Equals("InMemory", StringComparison.OrdinalIgnoreCase);
+var postgresConn = builder.Configuration.GetConnectionString("PostgreSqlConnection")
+                  ?? builder.Configuration.GetConnectionString("DefaultConnection");
+var sqlServerConn = builder.Configuration.GetConnectionString("SqlServerConnection");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    if (useInMemory || string.IsNullOrWhiteSpace(connectionString))
+    if (useInMemory)
+    {
         options.UseInMemoryDatabase("VendorPortalDb");
+    }
+    else if (dbProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(sqlServerConn))
+    {
+        options.UseSqlServer(sqlServerConn);
+    }
+    else if (!string.IsNullOrWhiteSpace(postgresConn))
+    {
+        options.UseNpgsql(postgresConn);
+    }
     else
-        options.UseSqlServer(connectionString);
+    {
+        options.UseInMemoryDatabase("VendorPortalDb");
+    }
 });
 
 // ── JWT Authentication ────────────────────────────────────────────────────────

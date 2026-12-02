@@ -339,6 +339,66 @@ export interface QuoteComparisonMatrix {
   bestVendorName: string;
 }
 
+export interface VendorRevenueSummary {
+  vendorId: number;
+  companyName: string;
+  categoryName: string;
+  city: string;
+  rating: number;
+  status: VendorStatus;
+  totalRevenue: number;
+  dayRevenue: number;
+  monthRevenue: number;
+  yearRevenue: number;
+  awardedContractsCount: number;
+  totalQuotesCount: number;
+  winRatePercentage: number;
+}
+
+export interface RevenuePeriodPoint {
+  periodLabel: string;
+  dateKey: string;
+  revenue: number;
+  awardedCount: number;
+}
+
+export interface VendorAwardedContract {
+  quoteId: number;
+  quoteNumber: string;
+  rfqId: number;
+  rfqNumber: string;
+  rfqTitle: string;
+  amount: number;
+  deliveryDays: number;
+  awardedDate: string;
+  paymentTerms: string;
+  itemsCount: number;
+}
+
+export interface VendorRevenueKpi {
+  vendorId: number;
+  vendorName: string;
+  dayRevenue: number;
+  monthRevenue: number;
+  yearRevenue: number;
+  totalRevenue: number;
+  dayAwardedCount: number;
+  monthAwardedCount: number;
+  yearAwardedCount: number;
+  totalAwardedCount: number;
+  averageOrderValue: number;
+  winRatePercentage: number;
+  totalQuotesSubmitted: number;
+  pendingQuotesCount: number;
+  openRFQsCount: number;
+  previousMonthRevenue: number;
+  monthGrowthPercentage: number;
+  dailyTrend: RevenuePeriodPoint[];
+  monthlyTrend: RevenuePeriodPoint[];
+  yearlyTrend: RevenuePeriodPoint[];
+  recentAwardedContracts: VendorAwardedContract[];
+}
+
 export interface DashboardStats {
   totalVendors: number;
   activeVendors: number;
@@ -369,4 +429,41 @@ export interface DashboardStats {
     status: VendorStatus;
     onboardedAt: string;
   }[];
+  vendorRevenues: VendorRevenueSummary[];
+}
+
+// ─── Vendor Products Catalog Types ──────────────────────────────────────────
+export interface VendorProduct {
+  id: number;
+  vendorId: number;
+  vendorName: string;
+  name: string;
+  sku: string;
+  description: string;
+  category: string;
+  unitPrice: number;
+  unit: string;
+  leadTimeDays: number;
+  stockQuantity: number;
+  specifications: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt?: string | null;
+}
+
+export interface CreateVendorProductRequest {
+  vendorId?: number;
+  name: string;
+  sku?: string;
+  description?: string;
+  category?: string;
+  unitPrice: number;
+  unit?: string;
+  leadTimeDays?: number;
+  stockQuantity?: number;
+  specifications?: string;
+  isActive?: boolean;
+}
+
+export interface UpdateVendorProductRequest extends CreateVendorProductRequest {
 }
