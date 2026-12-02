@@ -62,7 +62,7 @@ export const Sidebar: React.FC = () => {
             <Factory className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-white tracking-tight">VendorPortal</h1>
+            <h1 className="text-base font-bold text-white tracking-tight">Vendor Portal</h1>
             <p className="text-xs text-sky-400 font-medium tracking-wide">Ammonia Plant Unit #2</p>
           </div>
         </div>
