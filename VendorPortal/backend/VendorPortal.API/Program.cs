@@ -30,7 +30,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 {
     if (useInMemory)
     {
-        options.UseInMemoryDatabase("VendorPortalDb");
+        options.UseInMemoryDatabase("vendor");
     }
     else if (dbProvider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(sqlServerConn))
     {
@@ -42,7 +42,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     }
     else
     {
-        options.UseInMemoryDatabase("VendorPortalDb");
+        options.UseInMemoryDatabase("vendor");
     }
 });
 

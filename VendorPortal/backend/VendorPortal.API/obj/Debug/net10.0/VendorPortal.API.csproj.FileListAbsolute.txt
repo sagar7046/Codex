@@ -144,3 +144,17 @@ C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\Vendo
 C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\ref\VendorPortal.API.dll
 C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\bin\Debug\net10.0\Npgsql.dll
 C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\bin\Debug\net10.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\bin\Debug\net10.0\VendorPortal.API.staticwebassets.runtime.json
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\bin\Debug\net10.0\VendorPortal.API.runtimeconfig.dev.json
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\scopedcss\scopedcss.cache
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\compressed\x7a7nl4ojq-{0}-91o7xgpbwi-91o7xgpbwi.gz
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\compressed\nm3qu678v3-{0}-rjdcloqhyr-rjdcloqhyr.gz
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\compressed\xqcva9imp6-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
+C:\SAGAR_DEV\Codex\VendorPortal\backend\VendorPortal.API\obj\Debug\net10.0\compressed\o78kxu6ryj-{0}-s4lgjzma9z-s4lgjzma9z.gz
