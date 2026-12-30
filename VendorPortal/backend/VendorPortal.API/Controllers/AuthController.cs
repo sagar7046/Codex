@@ -34,8 +34,7 @@ namespace VendorPortal.API.Controllers
             var user = await _db.Users
                 .Include(u => u.Vendor)
                 .FirstOrDefaultAsync(u => u.Email.ToLower() == request.Email.ToLower());
-
-            if (user == null || !user.IsActive)
+                      if (user == null || !user.IsActive)
                 return Unauthorized(new { message = "Invalid credentials or account is inactive." });
 
             if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VendorPortal.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dc3eceb1e730cacf2fab791bf17963284ff520a5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6bfc00dfebc2b837ec2040e93f827b3e5f2c37d9")]
 [assembly: System.Reflection.AssemblyProductAttribute("VendorPortal.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VendorPortal.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

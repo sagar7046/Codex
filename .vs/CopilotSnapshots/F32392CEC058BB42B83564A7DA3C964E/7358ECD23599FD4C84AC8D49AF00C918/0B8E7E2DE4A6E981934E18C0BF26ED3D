@@ -1,0 +1,87 @@
+﻿# SQL Server Connection Exception Analysis
+
+## Exception Summary
+**Type**: `Microsoft.Data.SqlClient.SqlException`  
+**Root Cause**: TCP Provider unable to connect to SQL Server (target machine actively refused connection)  
+**Severity**: Critical - Prevents application startup
+
+## Exception Details
+- **Error Code**: 0x80131904
+- **Win32 Inner Exception**: 10061 - "No connection could be made because the target machine actively refused it"
+- **Occurrence Point**: During database initialization when calling `Login()` endpoint
+
+## Investigation Findings
+
+### 1. Configuration Analysis
+**File**: `appsettings.json` (lines 2-6)
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Host=localhost;Port=5432;Database=vendor;Username=postgres;...",
+  "PostgreSqlConnection": "Host=localhost;Port=5432;Database=vendor;Username=postgres;...",
+  "SqlServerConnection": "Server=localhost,1433;Database=vendor;User Id=admin;...;TrustServerCertificate=True;MultipleActiveResultSets=true"
+},
+"DatabaseProvider": "SqlServer",
+"UseInMemoryDatabase": false
+```
+
+### 2. DbContext Configuration Analysis
+**File**: `Program.cs` (lines 22-47)
+
+The application is configured to use:
+1. **DatabaseProvider**: Set to `"SqlServer"`
+2. **UseInMemoryDatabase**: Set to `false`
+3. **Connection String**: `Server=localhost,1433;Database=vendor;User Id=admin;...`
+
+The logic flow (lines 35-46):
+- If `useInMemory` is true → Uses in-memory database
+- Else if `dbProvider` equals "SqlServer" AND `sqlServerConn` is not null → **Uses SQL Server connection** ✓ (This path is taken)
+- Else if `postgresConn` is not null → Uses PostgreSQL
+- Else → Falls back to in-memory database
+
+**Current Status**: Application is attempting to connect to SQL Server at `localhost:1433`
+
+### 3. Root Cause
+The application is trying to connect to SQL Server at:
+- **Server**: `localhost`
+- **Port**: `1433`
+- **Database**: `vendor`
+- **User**: `admin`
+
+**The connection is actively refused**, which means:
+- SQL Server is **NOT running** on the local machine, OR
+- SQL Server is running but **not listening on port 1433**, OR
+- SQL Server is listening but **firewall/security rules** are blocking the connection
+
+### 4. Stack Trace Analysis
+The exception propagates through:
+1. `AuthController.Login()` → Calls `_db.Users.FirstOrDefaultAsync()` (line 34-36)
+2. EF Core → Attempts to establish connection
+3. `SqlInternalConnection` → Connection is refused
+4. `Win32Exception (10061)` → Network connection error
+
+## Mismatch Detected
+**Configuration Contradiction**:
+- The application loads **both PostgreSQL AND SQL Server connection strings**
+- PostgreSQL connection points to: `localhost:5432` (PostgreSQL default port)
+- SQL Server connection points to: `localhost:1433` (SQL Server default port)
+- The `DatabaseProvider` is set to `"SqlServer"` but **SQL Server is not running**
+
+## Conclusion
+The application is configured to use SQL Server but SQL Server is not accessible at `localhost:1433`. This prevents:
+1. ✗ Database connection during startup
+2. ✗ Login endpoint from querying users
+3. ✗ Application initialization
+
+## Recommendations
+
+### Option 1: Use PostgreSQL (Recommended if PostgreSQL is available)
+Change `DatabaseProvider` to `"PostgreSQL"` in `appsettings.json`
+
+### Option 2: Start SQL Server
+Ensure SQL Server is installed and running on the local machine, listening on port 1433
+
+### Option 3: Use In-Memory Database (For Development/Testing)
+Change `UseInMemoryDatabase` to `true` in `appsettings.json`
+
+### Option 4: Update Connection String
+If SQL Server is running on a different host/port, update the `SqlServerConnection` string accordingly
